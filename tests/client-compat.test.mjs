@@ -2,7 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { isLinuxClient, collectClassAliases } from '../js/client-classes-core.js';
+import { isLinuxClient, isSteamClient, collectClassAliases } from '../js/client-classes-core.js';
+
+test('client gate recognizes every Steam client platform', () => {
+    assert.equal(isSteamClient('https://steamloopback.host/index.html?PLATFORM=windows'), true);
+    assert.equal(isSteamClient('https://steamloopback.host/index.html?PLATFORM=linux'), true);
+    assert.equal(isSteamClient('https://steamloopback.host/index.html'), true);
+    assert.equal(isSteamClient('https://store.steampowered.com/?PLATFORM=windows'), false);
+    assert.equal(isSteamClient('https://steamcommunity.com/'), false);
+    assert.equal(isSteamClient('about:blank'), false);
+});
 
 test('platform gate honors Steam and never affects Windows or web pages', () => {
     assert.equal(isLinuxClient('https://steamloopback.host/index.html?PLATFORM=windows', 'Linux'), false);
@@ -18,15 +27,17 @@ async function startup(platform, fail = false) {
     const document = {
         baseURI: `https://steamloopback.host/index.html?PLATFORM=${platform}`,
         documentElement: { classList: { add: name => state.markers.push(name) } },
+        querySelectorAll: () => [],
     };
     const window = { fetch: async () => {
         state.fetches++;
         if (fail) throw Error('test unavailable bundle');
         return { ok: true, text: async () => 'x.exports={SuperNav:"_123456789012345678901"}' };
     } };
-    const context = vm.createContext({ window, document, URL, AbortSignal,
+    const context = vm.createContext({ window, document, URL, AbortSignal, setTimeout,
         navigator: {platform: platform === 'windows' ? 'Win32' : 'Linux x86_64'},
-        console: {warn: () => state.warnings++}, collectClassAliases, isLinuxClient,
+        console: {warn: () => state.warnings++, info: () => {}, error: () => {}},
+        collectClassAliases, isLinuxClient, isSteamClient,
         observeClassAliases: () => {state.observers++; return {version: 2};},
     });
     const source = fs.readFileSync(new URL('../js/client-classes.js', import.meta.url), 'utf8')
@@ -35,8 +46,8 @@ async function startup(platform, fail = false) {
     return state;
 }
 
-test('actual adapter startup on Windows has no fetch, observer or Linux marker', async () => {
-    assert.deepEqual(await startup('windows'), {fetches: 0, observers: 0, warnings: 0, markers: []});
+test('actual adapter startup on Windows installs the alias adapter but no Linux marker', async () => {
+    assert.deepEqual(await startup('windows'), {fetches: 2, observers: 1, warnings: 0, markers: []});
 });
 test('Linux startup fetches local bundles and installs one adapter', async () => {
     assert.deepEqual(await startup('linux'), {fetches: 2, observers: 1, warnings: 0, markers: ['aika-linux']});
@@ -60,4 +71,15 @@ test('merged manifest retains scroll defaults, localization and Linux window opt
     assert.doesNotMatch(fs.readFileSync(new URL('../background.css', import.meta.url), 'utf8'), /^html:has\(> body\.OverlayPopupBody\)/m);
     const library = fs.readFileSync(new URL('../sections/library.css', import.meta.url), 'utf8');
     assert.match(library, /aika-scroll-trails/); assert.match(library, /GamePlaySummaryContainer/);
+});
+
+test('root colours stay a :root rule for Millennium but lose to the editor colours', () => {
+    const rootColors = fs.readFileSync(new URL('../root-colors.css', import.meta.url), 'utf8');
+    // Millennium's parser reads the file with a plain ":root {" match.
+    assert.match(rootColors, /:root\s*\{/);
+    // ...but the defaults must not outrank Millennium's injected ":root { ... }".
+    assert.match(rootColors, /@layer\s+aika-root-colors\s*\{/);
+    // The layer has to wrap the ":root" block and be closed again.
+    assert.ok(rootColors.indexOf('@layer aika-root-colors') < rootColors.indexOf(':root {'));
+    assert.match(rootColors.trimEnd(), /}\s*}\s*$/);
 });

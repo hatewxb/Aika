@@ -21,6 +21,22 @@
    are computed from the final --aika-accent.
    ========================================================================== */
 
+@layer aika-root-colors {
+/*
+   The declarations below sit in a cascade layer on purpose.
+
+   Millennium injects the colours saved in its theme editor as a plain
+   ":root { ... }" rule. Unlayered declarations always win over layered ones,
+   so the editor's colours beat these defaults no matter in which order the
+   two style sheets end up in the document. Millennium appends its RootColors
+   style synchronously but the theme's stylesheets asynchronously, which used
+   to leave these defaults last in the cascade and silently overwrite the
+   colours the user picked.
+
+   The ":root { ... }" block itself has to stay a ":root" rule: Millennium's
+   parser reads this file with a plain ":root {" match to build the colour
+   list of the theme editor.
+*/
 :root {
     /*
      * @name Accent
@@ -47,4 +63,5 @@
      * @description The light spot at the bottom right
      */
     --aika-user-light-3: #D9906A;
+}
 }

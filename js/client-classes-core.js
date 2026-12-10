@@ -1,8 +1,18 @@
 // Pure parsing plus a scoped DOM adapter, kept separate for regression tests.
+
+// Steam's own client windows are served from https://steamloopback.host. The
+// client renders CSS-module hashes on every platform, so the alias shim has
+// to run in all of them - not only on Linux.
+export function isSteamClient(baseURI) {
+    try {
+        return new URL(baseURI).origin === 'https://steamloopback.host';
+    } catch { return false; }
+}
+
 export function isLinuxClient(baseURI, navigatorPlatform = '') {
+    if (!isSteamClient(baseURI)) return false;
     try {
         const url = new URL(baseURI);
-        if (url.origin !== 'https://steamloopback.host') return false;
         const platform = url.searchParams.get('PLATFORM');
         if (platform) return platform.toLowerCase() === 'linux';
         return /linux/i.test(navigatorPlatform);

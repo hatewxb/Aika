@@ -109,7 +109,7 @@ On Linux, extract into `<Steam installation>/millennium/themes/` (usually
 client compatibility adapter restores the readable CSS-module names used by
 Aika from the running Steam build. Fully quit and restart Steam after installing
 or updating the theme. No Quick CSS or manual console import is needed.
-See [Linux compatibility notes](docs/linux-client-compatibility.md).
+See [client compatibility notes](docs/client-compatibility.md).
 
 Theme settings (the gear next to Aika in Millennium; in Russian when Steam is
 in Russian): **Main** — color preset, top bar tab position, compact header (the
