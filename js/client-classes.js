@@ -1,7 +1,7 @@
 // Production Steam clients can expose only CSS-module hashes. Aika's readable
 // selectors need the export names too. Read the running client's own bundles:
 // no hard-coded hashes, remote mappings, Quick CSS, or Steam file modification.
-import { collectClassAliases, observeClassAliases, isLinuxClient } from './client-classes-core.js';
+import { collectClassAliases, observeClassAliases, isLinuxClient, isSteamClient } from './client-classes-core.js';
 
 function sharedWindow() {
     let host = window;
@@ -15,10 +15,14 @@ function sharedWindow() {
 }
 
 export const ready = (async () => {
-    // Windows already supplies readable names. Do not fetch/parse bundles or
-    // observe class mutations there, and keep its existing menu presentation.
-    if (!isLinuxClient(document.baseURI, navigator.platform)) return;
-    document.documentElement.classList.add('aika-linux');
+    // Steam's client renders only CSS-module hashes on every platform, so the
+    // alias shim must run wherever the client UI lives - not just on Linux.
+    if (!isSteamClient(document.baseURI)) return;
+    // The Linux marker only unlocks the Linux-only menu workarounds in
+    // components/menu.css and js/menu-motion.js. It stays Linux-only.
+    if (isLinuxClient(document.baseURI, navigator.platform)) {
+        document.documentElement.classList.add('aika-linux');
+    }
     if (window.__aikaClientClasses) return window.__aikaClientClasses;
     const host = sharedWindow();
     // Popups share one fetch/parse per Steam session. Deliberately do not store
