@@ -57,7 +57,10 @@ test('merged manifest retains scroll defaults, localization and Linux window opt
     assert(new RegExp(patch.MatchRegexString).test('Steam Games List'));
     assert.match(fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8'), /import "\.\/library-scroll.js"/);
     assert.match(fs.readFileSync(new URL('../js/store-hero.js', import.meta.url), 'utf8'), /store-l10n.js/);
-    assert.doesNotMatch(fs.readFileSync(new URL('../background.css', import.meta.url), 'utf8'), /^html:has\(> body\.OverlayPopupBody\)/m);
+    for (const sheet of ['background.css', 'selectors.css']) {
+        const css = fs.readFileSync(new URL('../' + sheet, import.meta.url), 'utf8');
+        assert.doesNotMatch(css, /^html:has\([^)]*(?:OverlayPopupBody|OverlayTimeline)/m);
+    }
     const library = fs.readFileSync(new URL('../sections/library.css', import.meta.url), 'utf8');
     assert.match(library, /aika-scroll-trails/); assert.match(library, /GamePlaySummaryContainer/);
 });

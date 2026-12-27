@@ -1,0 +1,56 @@
+<!doctype html>
+<html class="fullheight ModalDialogPopup">
+<meta charset="utf-8">
+<title>Aika overlay transparency checks</title>
+<style>
+    /* Steam's panel fills the popup, including the full-screen timeline. */
+    .a924d-UhvAk- { background: radial-gradient(#23262e, #0e141b); }
+    .a924d-UhvAk-.OverlayTimeline, .a924d-UhvAk-.PinnedView { background: transparent; }
+</style>
+<link rel="stylesheet" href="../main.css">
+<body class="fullheight ModalDialogBody">
+<div id="popup_target" class="fullheight"></div>
+<pre id="results">RUNNING</pre>
+<script>
+const root = document.documentElement;
+const body = document.body;
+const panel = document.createElement('div');
+const failures = [];
+const check = (ok, name) => { if (!ok) failures.push(name); };
+const clear = el => {
+    const style = getComputedStyle(el);
+    // Chromium serializes transparent as rgba(...) or color(srgb ... / 0).
+    return style.backgroundImage === 'none' && /(?:rgba\([^)]*,\s*|\/\s*)0\)$/.test(style.backgroundColor);
+};
+const backdropOff = () => [root, body].every(el => clear(el) &&
+    ['::before', '::after'].every(p => getComputedStyle(el, p).content === 'none'));
+const desktop = () => getComputedStyle(root).backgroundImage.includes('gradient') &&
+    getComputedStyle(body, '::after').content === '""';
+
+check(desktop(), 'ordinary dialog lost the backdrop');
+body.classList.add('_68Ebf3RFJvI-'); // Steam UI 11362878, before the panel mounts
+check(backdropOff(), 'empty overlay window');
+document.querySelector('#popup_target').append(panel);
+panel.className = 'a924d-UhvAk- OverlayTimeline';
+check(backdropOff() && clear(panel), 'recording timeline with generated classes');
+body.classList.remove('_68Ebf3RFJvI-');
+check(backdropOff(), 'timeline after a body class change');
+body.classList.add('OverlayPopupBody');
+panel.classList.add('OverlayPopup');
+check(backdropOff() && clear(panel) && getComputedStyle(panel).boxShadow === 'none',
+    'recording timeline with readable aliases');
+panel.className = 'a924d-UhvAk- OverlayPopup GameNotes';
+check(backdropOff() && !clear(panel), 'regular overlay panel');
+panel.classList.add('PinnedView');
+check(backdropOff() && clear(panel), 'pinned widget');
+body.classList.remove('OverlayPopupBody');
+panel.remove();
+check(desktop(), 'dialog backdrop did not return');
+root.classList.remove('ModalDialogPopup');
+panel.className = 'OverlayTimeline';
+body.append(panel);
+check(desktop(), 'matching content affected a non-dialog window');
+document.querySelector('#results').textContent = failures.length ? 'FAIL: ' + failures.join(', ') : 'PASS';
+</script>
+</body>
+</html>
