@@ -154,26 +154,5 @@ body::after {
     }
 }
 
-/* --------------------------------------------------------------------------
-   In-game overlay panels (GitHub issue #5): the overlay's popups ("About this
-   game" and others) are html.ModalDialogPopup windows, so they get main.css —
-   and this backdrop covered the running game. Their body has the readable
-   OverlayPopupBody; Steam paints the panel itself. No backdrop there.
-   Scope :has() to dialog roots. An unqualified html:has() invalidates the
-   main library root when Steam mounts virtualized list rows; that root
-   invalidation made every descendant restyle (40–50 ms frames on scroll).
-   Removing the rule at runtime does not clear Chromium's invalidation flags:
-   restart Steam when checking this change. Overlay's own window: overlay.css.
-   Verified: 2026-10-28, Fallout Shelter, the overlay's game panel.
-   -------------------------------------------------------------------------- */
-
-html.ModalDialogPopup:has(> body.OverlayPopupBody) {
-    background: var(--aika-transparent);
-}
-
-html.ModalDialogPopup:has(> body.OverlayPopupBody)::before,
-html.ModalDialogPopup:has(> body.OverlayPopupBody)::after,
-html.ModalDialogPopup:has(> body.OverlayPopupBody) body::before,
-html.ModalDialogPopup:has(> body.OverlayPopupBody) body::after {
-    content: none;
-}
+/* In-game popup windows opt out of all five layers in selectors.css
+   (OverlayPopupBody). The main overlay window uses overlay.css. */

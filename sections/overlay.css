@@ -26,10 +26,11 @@
    Panels and widgets
    -------------------------------------------------------------------------- */
 
-/* border-box: the panel fills its window exactly — with the hairline on a
+/* Leave Steam's full-screen recording timeline and pinned widgets transparent.
+   border-box: the panel fills its window exactly — with the hairline on a
    content-box 100 % it overflowed by 2 px, and the window cut its rounded
    right and bottom corners square */
-html .OverlayPopup:not(.PinnedView) {
+html .OverlayPopup:not(.PinnedView, .OverlayTimeline) {
     box-sizing: border-box;
     overflow: hidden;
     border: var(--aika-hairline) solid var(--aika-border);
@@ -40,7 +41,7 @@ html .OverlayPopup:not(.PinnedView) {
 
 /* Resizable panels: Steam's calc(100% - 24px) + 24 px of padding for the
    resize grip assumes content-box — with border-box the whole window */
-html .OverlayPopup.Resizable:not(.PinnedView) {
+html .OverlayPopup.Resizable:not(.PinnedView, .OverlayTimeline) {
     height: 100%;
 }
 

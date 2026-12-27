@@ -27,6 +27,21 @@
    ========================================================================== */
 
 
+/* [Overlay] Steam UI 11362878 gives overlay dialogs a generated body class
+   even before their panels mount. The recording timeline fills the screen,
+   so also recognize its stable panel name if the body class changes.
+   Keep :has() on dialog roots to avoid restyling the Library on scroll. */
+html.ModalDialogPopup:has(> body.OverlayPopupBody, > body._68Ebf3RFJvI-, .OverlayTimeline) {
+    background: var(--aika-transparent);
+
+    &::before,
+    &::after,
+    & > body::before,
+    & > body::after {
+        content: none;
+    }
+}
+
 /* --------------------------------------------------------------------------
    Library (library.css)
    -------------------------------------------------------------------------- */
