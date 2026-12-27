@@ -2,7 +2,7 @@
    components/nav.css — Fluent-style navigation (DESIGN.md §4, Navigation).
 
    The library's left panel (captured via CDP 2026-10-04):
-     .HomeBox .Bar[.Selected]          — the "Library" item (home)
+     .HomeBox .Bar[aria-current=page]  — the "Library" item (home)
      .CollectionsButton .Bar           — the "Collections" button
      .SearchInput input                — search by name
      .ReactVirtualized__List .Container:has(> .GameListEntryContainer)
@@ -38,7 +38,7 @@ html .CollectionsButton .Bar:hover {
 }
 
 .aika-nav-item.is-selected,
-html .HomeBox .Bar.Selected,
+html .HomeBox .Bar:is(.Selected, [aria-current="page"]),
 html .ReactVirtualized__List .Container.Selected:has(> .GameListEntryContainer),
 html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem.Active {
     position: relative;
@@ -47,7 +47,7 @@ html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem.Active {
 }
 
 .aika-nav-item.is-selected::before,
-html .HomeBox .Bar.Selected::before,
+html .HomeBox .Bar:is(.Selected, [aria-current="page"])::before,
 html .ReactVirtualized__List .Container.Selected:has(> .GameListEntryContainer)::before,
 html .PagedSettingsDialog_PageList .PagedSettingsDialog_PageListItem.Active::before {
     content: "";

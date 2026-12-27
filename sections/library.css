@@ -19,22 +19,21 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Main window structure (captured via DevTools 2026-10-04):
+   Main window structure (Steam UI 11347972):
 
    .Wrapper.ForceOpaqueBackground          — the root wrapper (background.css)
    └─ .OuterFrame
       ├─ .TopBar                           — menu, tabs, window buttons
       ├─ .ContentFrame
       │  └─ .Library
-      │     └─ .Container
-      │        ├─ div > .Container          — the left panel (it has no readable
-      │        │                              class of its own, only the generic
-      │        │                              .Container — we use the structure)
+      │     └─ div
+      │        ├─ .LeftListSizableContainer > .Container
       │        │    ├─ .Bar                 — search and filters
       │        │    └─ .Container [role=grid] — the game list
-      │        └─ .MainPanel                — the right side
-      │             ├─ .LibraryHome         — the home page
-      │             └─ .AppDetailsMain      — the game page
+      │        └─ .MainPanel .AppDetailsTransitionGroup .AppDetailsMain
+      │             ├─ div > .InnerContainer > .LibraryHome
+      │             ├─ .Container > .ScrollContainer    — game or collections grid
+      │             └─ .OuterContainer > .ContainerScroll — single collection
       └─ div > .BottomBar                   — downloads, friends
 
    The classes above are readable (not hashes), Steam uses them itself, so
@@ -48,19 +47,25 @@
     border-bottom: var(--aika-hairline) solid var(--aika-border);
 }
 
-/* The side panel with the game list: a light full-height surface,
-   separated from the content by a thin line. Temporary — full
-   Fluent navigation will come in components/nav.css. */
-.Library > .Container > div:not(.MainPanel) > .Container {
+/* Anchor to the resizable list. Its parent no longer has a Container alias. */
+.LeftListSizableContainer > .Container {
     background: var(--aika-surface);
     border-right: var(--aika-hairline) solid var(--aika-border);
     box-shadow: var(--aika-highlight-top);
 }
 
-/* The right side: remove Steam's solid backgrounds so the background shows */
+.LeftListSizableContainer + .LibraryWindowDivider {
+    background-color: var(--aika-border);
+}
+
+/* Home paints two gradients. Its outer scroller has no readable class on
+   current Steam. Match its two immediate levels without scanning the shelves. */
 .MainPanel .AppDetailsTransitionGroup,
 .MainPanel .LibraryHome,
-.MainPanel .AppDetailsMain > .Container {
+.MainPanel .AppDetailsMain > :has(> .InnerContainer > .LibraryHome),
+.MainPanel .AppDetailsMain > .Container,
+.MainPanel .AppDetailsMain > .Container > .ScrollContainer,
+.MainPanel .AppDetailsMain > .OuterContainer {
     background: var(--aika-transparent);
 }
 
@@ -254,14 +259,11 @@ html .BottomBarContainer * {
     -webkit-app-region: no-drag;
 }
 
-/* Room for the floating icons at the end of what scrolls under them (a short
-   window, author 2026-10-20: "+" sat on the last games, downloads on a shelf
-   title): the library home and a game page (.AppDetailsMain > .Container >
-   .Body — .InnerContainer on the home, .ScrollContainer on a game page; not
-   deeper — the activity feed has a .Body.InnerContainer too). The games list
-   runs under the "+" (author: the names should show there; only the icon
-   itself takes the clicks) */
-html .AppDetailsMain > .Container > .Body {
+/* Leave space for the floating dock only on the page scrollers. Steam
+   dropped the shared Body alias. Nested activity feeds keep their padding. */
+html .AppDetailsMain > * > .InnerContainer:has(> .LibraryHome),
+html .AppDetailsMain > .Container > :is(.Body, .ScrollContainer),
+html .AppDetailsMain > .OuterContainer > .ContainerScroll {
     padding-bottom: var(--aika-dock-clearance);
     box-sizing: border-box;   /* it is the window's height — content-box pushed the room past the edge */
 }
@@ -620,8 +622,7 @@ html .GameListHomeAndSearch .HomeBox .Bar {
         box-shadow var(--aika-dur-base) var(--aika-ease);
 }
 
-html .GameListHomeAndSearch .HomeBox .Bar:hover,
-html .GameListHomeAndSearch .HomeBox .Bar.Selected {
+html .GameListHomeAndSearch .HomeBox .Bar:is(:hover, .Selected, [aria-current="page"]) {
     background: var(--aika-accent-soft);
     box-shadow:
         inset 0 0 0 var(--aika-hairline) var(--aika-accent-ring),
@@ -634,7 +635,7 @@ html .GameListHomeAndSearch .HomeBox .Bar .Label {
     font-weight: var(--aika-weight-medium);
 }
 
-html .GameListHomeAndSearch .HomeBox .Bar:is(:hover, .Selected) .Label {
+html .GameListHomeAndSearch .HomeBox .Bar:is(:hover, .Selected, [aria-current="page"]) .Label {
     color: var(--aika-fg);
 }
 
@@ -740,8 +741,13 @@ html .LibraryItemBox .RecentGameFooter {
     background-color: var(--aika-bg-raised);
 }
 
+/* Keep the cover tint behind playtime legible even on very light artwork. */
+html .LibraryItemBox .RecentGameFooter .FooterBlurImage {
+    opacity: var(--aika-blur-cover-opacity);
+}
+
 html .LibraryItemBox .RecentGameFooter .PlaytimeDetails {
-    color: var(--aika-fg-muted);
+    color: var(--aika-fg);
 }
 
 html .LibraryItemIcons .NumberOfCopies {
@@ -1168,6 +1174,12 @@ html .AppGridSectionHeader .AppGridSectionLabel {
 /* The group heading — the same drag highlight as the shelves */
 html .AppGridSectionHeader {
     border-radius: var(--aika-radius-md);
+}
+
+/* Steam fades this backing in when the collection header sticks. */
+html .MainPanel .AppGridSectionHeader::after {
+    background: var(--aika-bg-elevated);
+    box-shadow: var(--aika-highlight-top);
 }
 
 /* --------------------------------------------------------------------------

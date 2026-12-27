@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Aika Library style checks</title>
+<!-- Steam UI 11347972. The split pane, Home wrapper and scroll bodies
+     have no readable Container or Body class in Millennium 3.8. -->
+<style>
+    .native, .AppGridSectionHeader::after { background: linear-gradient(#2d333c, #171d25); }
+    .Glassy.ScrollContainer { background: #24282f; }
+    .AppGridSectionHeader::after { content: ""; }
+</style>
+<link rel="stylesheet" href="../main.css">
+<pre id="results">RUNNING</pre>
+<div class="Library">
+    <div>
+        <div class="LeftListSizableContainer">
+            <div class="Container native" id="sidebar">
+                <div class="GameListHomeAndSearch">
+                    <div class="HomeBox"><a class="Bar" aria-current="page">Home</a></div>
+                </div>
+            </div>
+        </div>
+        <div class="MainPanel">
+            <div class="AppDetailsTransitionGroup native">
+                <div class="AppDetailsMain">
+                    <div class="native" id="home">
+                        <div class="InnerContainer"><div class="LibraryHome native"></div></div>
+                    </div>
+                    <div class="Container">
+                        <div class="ScrollContainer Glassy">
+                            <div><div id="feed" class="Body InnerContainer"></div></div>
+                        </div>
+                    </div>
+                    <div class="OuterContainer native">
+                        <div class="ContainerScroll"><div class="AppGridSectionHeader"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+const result = document.querySelector('#results');
+const style = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
+const check = (ok, message) => { if (!ok) throw new Error(message); };
+try {
+    for (const layer of ['#sidebar', '.AppDetailsTransitionGroup', '#home', '.LibraryHome', '.OuterContainer']) {
+        check(style(layer).backgroundImage === 'none', layer + ' still paints the Steam gradient');
+    }
+    check(style('.ScrollContainer').backgroundColor === style('.LibraryHome').backgroundColor, 'game background');
+    check(style('.AppGridSectionHeader', '::after').backgroundImage === 'none', 'sticky collection header');
+    for (const pane of ['#home > .InnerContainer', '.ScrollContainer', '.ContainerScroll']) {
+        check(parseFloat(style(pane).paddingBottom) > 0, pane + ' needs dock clearance');
+    }
+    check(style('#feed').paddingBottom === '0px', 'nested feed picked up dock padding');
+    const indicator = () => style('.HomeBox .Bar', '::before').content;
+    check(indicator() === '""', 'missing Home indicator');
+    document.querySelector('.HomeBox .Bar').removeAttribute('aria-current');
+    check(indicator() === 'none', 'stale Home indicator');
+    result.textContent = 'PASS';
+} catch (error) { result.textContent = 'FAIL ' + error.message; }
+</script>

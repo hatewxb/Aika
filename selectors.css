@@ -67,17 +67,18 @@ html .HoversEnabled .LibraryItemActionButton.Play:not(._1aml4h4CSJbtrNbX4brUYs):
 /* TODO: a game list item (regular / selected) */
 /* [Library] An enabled toggle filter in the left panel
    ("Sort by…", "Ready to play"). Steam paints the icon light blue
-   with the hash class "._1QFF…" (0,4,1), on hover — (0,5,1); there's no readable one.
-   Verified: 2026-10-04 from Steam's rules.
+   on the active checkbox. Steam UI 11347972 also uses the color for strokes.
    How to find: enable a filter, look at the .CheckboxWithImage classes. */
-html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq svg,
-html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq svg g path,
-html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq:hover svg,
-html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq:hover svg g path {
+html .Bar .Filters .CheckboxWithImage:is(._1QFFkxM5hw-43miIiylbwq, .RQcpt2-HN6o-) svg,
+html .Bar .Filters .CheckboxWithImage:is(._1QFFkxM5hw-43miIiylbwq, .RQcpt2-HN6o-) svg g path,
+html .Bar .Filters .CheckboxWithImage:is(._1QFFkxM5hw-43miIiylbwq, .RQcpt2-HN6o-):hover svg,
+html .Bar .Filters .CheckboxWithImage:is(._1QFFkxM5hw-43miIiylbwq, .RQcpt2-HN6o-):hover svg g path {
     fill: var(--aika-accent-bright);
 }
 
-html .Bar .Filters .CheckboxWithImage._1QFFkxM5hw-43miIiylbwq {
+html .Bar .Filters .CheckboxWithImage:is(._1QFFkxM5hw-43miIiylbwq, .RQcpt2-HN6o-),
+html .Bar .Filters .CheckboxWithImage:is(._1QFFkxM5hw-43miIiylbwq, .RQcpt2-HN6o-):hover {
+    --library-filter-checkbox-icon-color: var(--aika-accent-bright);
     background: var(--aika-accent-soft);
 }
 

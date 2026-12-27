@@ -360,11 +360,7 @@ html .PrePurchaseContainer .PrePurchaseActions .PlayButton svg.SVGIcon_Button sv
    achievement) keep their meaning.
    ========================================================================== */
 
-/* The page background and the glass under the blocks are transparent: the Aika background shows */
-html .AppDetailsMain > .Container > .Body.ScrollContainer {
-    background: var(--aika-transparent);
-}
-
+/* The shared page scroller is themed in library.css. */
 html .AppDetailsOverviewPanel .Backdrop .BackdropGlass {
     background: var(--aika-transparent);
 }
